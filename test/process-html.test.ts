@@ -42,10 +42,34 @@ describe('processHtml (en -> fr "rainbow")', () => {
   });
 });
 
+describe('processHtml (en -> es "run", verbs)', () => {
+  const result = processHtml(readFileSync(new URL('./fixtures/enes-run.html', import.meta.url), 'utf8'));
+  const all = result.translations.flatMap(s => s.translations);
+  const find = (to: string, fromSense: string) => all.find(t => t.to === to && t.fromSense === fromSense);
+
+  test('drops conjugation links', () => {
+    expect(all.find(t => t.from === 'run' && t.fromSense === '(sprint, jog)')?.to).toBe('correr');
+    expect(all.some(t => t.to.includes('⇒'))).toBe(false);
+  });
+
+  test('reads target-language senses into toSense, not fromSense', () => {
+    expect(find('tener', '(maintain a business)')?.toSense).toBe('(ser propietario)');
+    expect(find('ejecutar', '(computer, etc.: use)')?.toSense).toBe('(programa, código)');
+  });
+
+  test('extra translations inherit the entry and examples stay on the entry', () => {
+    const entry = find('manejar, usar', '(operate a machine)');
+    const extra = find('operar', '(operate a machine)');
+    expect(entry?.example.to).toEqual(['¿Sabes manejar un generador de gas?']);
+    expect(extra).toMatchObject({ from: 'run [sth]', fromType: 'vtr', example: { from: [], to: [] } });
+  });
+});
+
 describe('input validation', () => {
   test('rejects unsupported pairs', async () => {
     await expect(wordref('rainbow', 'en', 'xx')).rejects.toThrow('Unsupported language pair');
     await expect(wordref('rainbow', 'fr', 'fr')).rejects.toThrow('Unsupported language pair');
+    await expect(wordref('rainbow', 'e', 'nfr')).rejects.toThrow('Unsupported language pair');
   });
 
   test('rejects empty words', async () => {
@@ -62,7 +86,8 @@ describe('deprecated callback', () => {
       const callback = mock((result: WordResult) => result.word.toUpperCase());
       expect(await wordref('rainbow', 'en', 'fr', callback)).toBe('RAINBOW');
       expect(callback.mock.calls[0]?.[0].word).toBe('rainbow');
-      await wordref('rainbow', 'en', 'fr', () => {});
+      // Default languages with a callback (also checks the overload types)
+      expect(await wordref('rainbow', undefined, undefined, r => r.translations.length)).toBe(2);
       expect(emitWarning).toHaveBeenCalledTimes(1);
       expect(emitWarning.mock.calls[0]?.[1]).toMatchObject({ type: 'DeprecationWarning', code: 'WORDREF_CALLBACK' });
     } finally {

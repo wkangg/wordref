@@ -58,19 +58,22 @@ function parseTable($: CheerioAPI, table: Cheerio<Element>): TranslationSection 
     translations: []
   };
 
+  // The entry (row with an id) that following extra-translation and example rows belong to
+  let entry: Translation | undefined;
+
   table.find('tr.odd, tr.even').each((_, el) => {
     const row = $(el);
-    const last = section.translations.at(-1);
 
     if (row.find('.FrEx').length) {
-      last?.example.from.push(clean(row.find('.FrEx').text()));
+      entry?.example.from.push(clean(row.find('.FrEx').text()));
     } else if (row.find('.ToEx').length) {
-      last?.example.to.push(clean(row.find('.ToEx').text()));
+      entry?.example.to.push(clean(row.find('.ToEx').text()));
     } else if (row.attr('id')) {
-      section.translations.push(parseTranslation(row));
-    } else if (last && row.find('.ToWrd').length) {
-      // Extra translation of the previous entry (no FrWrd of its own)
-      const { from, fromType, fromSense } = last;
+      entry = parseTranslation(row);
+      section.translations.push(entry);
+    } else if (entry && row.find('.ToWrd').length) {
+      // Extra translation of the entry (no FrWrd of its own)
+      const { from, fromType, fromSense } = entry;
       section.translations.push({ ...parseTranslation(row), from, fromType, fromSense });
     }
   });
@@ -81,11 +84,13 @@ function parseTable($: CheerioAPI, table: Cheerio<Element>): TranslationSection 
 function parseTranslation(row: Cheerio<Element>): Translation {
   const fr = row.children('.FrWrd');
   const to = row.children('.ToWrd').clone();
-  const sense = row.children('td').not('.FrWrd, .ToWrd').first();
+  // The middle cell holds the source sense plus any target-language sense (.dsense / .To2)
+  const sense = row.children('.ToWrd').prev('td').clone();
 
   const toType = clean(to.find('em.POS2').text());
-  const toSense = clean(to.find('.dsense').text());
-  to.find('em.POS2, .dsense, .tooltip').remove();
+  const toSense = clean(sense.find('.dsense, .To2').text());
+  sense.find('.dsense, .To2').remove();
+  to.find('em.POS2, .tooltip, a.conjugate').remove();
 
   return {
     from: clean(fr.find('strong').text()),
