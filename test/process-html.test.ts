@@ -89,6 +89,11 @@ describe('lookup errors (stubbed fetch)', () => {
   test('HTTP errors reject', () =>
     stub(new Response('', { status: 404 }), () => expect(wordref('rainbow')).rejects.toThrow('HTTP 404')));
 
+  test('HTTP status survives a failing body cancel', () => {
+    const body = new ReadableStream({ cancel: () => Promise.reject(new Error('cancel failed')) });
+    return stub(new Response(body, { status: 503 }), () => expect(wordref('rainbow')).rejects.toThrow('HTTP 503'));
+  });
+
   test('bot-check page rejects', () =>
     stub(new Response('<script>document.cookie = "nginx_wr_human=1"</script>'), () =>
       expect(wordref('rainbow')).rejects.toThrow('bot-check')));

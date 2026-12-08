@@ -60,9 +60,9 @@ function parseTable($: CheerioAPI, table: Cheerio<Element>): TranslationSection 
 
   // The entry (row with an id) that following extra-translation rows and source examples belong to
   let entry: Translation | undefined;
-  // First translation in the latest run of consecutive translation rows; target examples belong to it
+  // First translation since the entry or the last example row; target examples belong to it
   let group: Translation | undefined;
-  let afterTranslation = false;
+  let afterExample = false;
 
   table.find('tr.odd, tr.even').each((_, el) => {
     const row = $(el);
@@ -70,8 +70,10 @@ function parseTable($: CheerioAPI, table: Cheerio<Element>): TranslationSection 
 
     if (row.find('.FrEx').length) {
       entry?.example.from.push(clean(row.find('.FrEx').text()));
+      afterExample = true;
     } else if (row.find('.ToEx').length) {
       group?.example.to.push(clean(row.find('.ToEx').text()));
+      afterExample = true;
     } else if (row.attr('id')) {
       translation = entry = parseTranslation(row);
     } else if (entry && row.find('.ToWrd').length) {
@@ -82,9 +84,9 @@ function parseTable($: CheerioAPI, table: Cheerio<Element>): TranslationSection 
 
     if (translation) {
       section.translations.push(translation);
-      if (!afterTranslation || translation === entry) group = translation;
+      if (afterExample || translation === entry) group = translation;
+      afterExample = false;
     }
-    afterTranslation = translation !== undefined;
   });
 
   return section;

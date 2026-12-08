@@ -70,7 +70,8 @@ async function lookup(word: string, from: string, to: string, options?: WordrefO
     signal: options?.signal ?? null
   });
   if (!response.ok) {
-    await response.body?.cancel();
+    // Release the connection; a failed cancel must not hide the HTTP status
+    await response.body?.cancel().catch(() => undefined);
     throw new Error(`WordReference responded with HTTP ${String(response.status)}`);
   }
 
