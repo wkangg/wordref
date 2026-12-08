@@ -23,12 +23,8 @@
           "toType": "nm",
           "toSense": "",
           "example": {
-            "from": [
-              "After the rain, the sun reappeared and Daisy saw a rainbow arching over the fields."
-            ],
-            "to": [
-              "Après la pluie, le soleil est réapparu et Daisy a vu un arc-en-ciel au-dessus des champs."
-            ]
+            "from": ["After the rain, the sun reappeared and Daisy saw a rainbow arching over the fields."],
+            "to": ["Après la pluie, le soleil est réapparu et Daisy a vu un arc-en-ciel au-dessus des champs."]
           }
         },
         {
@@ -39,12 +35,8 @@
           "toType": "nm + prép",
           "toSense": "",
           "example": {
-            "from": [
-              "Terry's shirt was a rainbow of colours."
-            ],
-            "to": [
-              "La chemise de Larry était un arc-en-ciel de couleurs."
-            ]
+            "from": ["Terry's shirt was a rainbow of colours."],
+            "to": ["La chemise de Larry était un arc-en-ciel de couleurs."]
           }
         }
       ]

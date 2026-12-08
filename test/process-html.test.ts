@@ -1,5 +1,6 @@
 import { describe, expect, mock, spyOn, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+
 import wordref, { processHtml, type WordResult } from '../src/index.js';
 
 const html = readFileSync(new URL('./fixtures/enfr-rainbow.html', import.meta.url), 'utf8');
@@ -96,7 +97,8 @@ describe('lookup errors (stubbed fetch)', () => {
 
   test('bot-check page rejects', () =>
     stub(new Response('<script>document.cookie = "nginx_wr_human=1"</script>'), () =>
-      expect(wordref('rainbow')).rejects.toThrow('bot-check')));
+      expect(wordref('rainbow')).rejects.toThrow('bot-check')
+    ));
 
   test('null options are accepted', () =>
     stub(new Response(html), async () => {

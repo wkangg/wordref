@@ -1,0 +1,11 @@
+# `bun fmt` (Prettier-compatible). See https://bun.com/docs/runtime/format
+# 2 spaces, single quotes, semicolons, no trailing commas, arrow parens only when needed.
+[fmt]
+printWidth = 120
+tabWidth = 2
+singleQuote = true
+semi = true
+trailingComma = "none"
+arrowParens = "avoid"
+sortImports = true
+sortPackageJson = true

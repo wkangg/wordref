@@ -31,7 +31,12 @@ export default function wordref<T>(
  * @param from Source language code, e.g. 'en'
  * @param to Target language code, e.g. 'fr'
  */
-export default function wordref(word: string, from?: string, to?: string, options?: WordrefOptions | null): Promise<WordResult>;
+export default function wordref(
+  word: string,
+  from?: string,
+  to?: string,
+  options?: WordrefOptions | null
+): Promise<WordResult>;
 export default async function wordref<T>(
   word: string,
   from = 'en',

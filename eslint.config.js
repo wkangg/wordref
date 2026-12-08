@@ -14,7 +14,7 @@ export default defineConfig(
     },
     rules: {
       'no-lonely-if': 'error',
-      'yoda': ['error', 'never', { exceptRange: true }],
+      yoda: ['error', 'never', { exceptRange: true }],
       'prefer-const': ['error', { destructuring: 'all' }],
       '@typescript-eslint/consistent-type-imports': 'error'
     }
