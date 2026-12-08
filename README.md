@@ -85,5 +85,6 @@ bun run build       # compile src/ to dist/
 
 ## License
 
-MIT © [Fabian Gutierrez](https://fabiangutierrez.co)
-Original: https://github.com/fega/wordreference-api
+[MIT](LICENSE) © 2017 Fabian Gutierrez, 2020–2026 [William Kang](https://github.com/wkangg)
+
+Based on [fega/wordreference-api](https://github.com/fega/wordreference-api).
