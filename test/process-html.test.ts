@@ -136,7 +136,7 @@ describe('deprecated callback', () => {
   });
 });
 
-describe.skipIf(!process.env.LIVE)('live (LIVE=1)', () => {
+describe.skipIf(process.env.LIVE !== '1')('live (LIVE=1)', () => {
   test('looks up a word on wordreference.com', async () => {
     const result = await wordref('rainbow', 'en', 'fr');
     expect(result.word).toBe('rainbow');
