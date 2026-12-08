@@ -63,6 +63,40 @@ describe('processHtml (en -> es "run", verbs)', () => {
     expect(entry?.example.to).toEqual(['¿Sabes manejar un generador de gas?']);
     expect(extra).toMatchObject({ from: 'run [sth]', fromType: 'vtr', example: { from: [], to: [] } });
   });
+
+  test('target examples that follow an extra translation belong to it', () => {
+    const late = all.filter(t => t.from === 'run late');
+    expect(late.map(t => [t.to, t.example.to.length])).toEqual([
+      ['estar llegando tarde', 1],
+      ['ir con retraso, ir tarde', 1]
+    ]);
+    expect(late[1]?.example.to[0]).toContain('voy con retraso');
+  });
+});
+
+describe('lookup errors (stubbed fetch)', () => {
+  // `run` returns unknown: bun:test types `.rejects.toThrow()` as void though it's a promise
+  const stub = async (response: Response, run: () => unknown) => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = mock(() => Promise.resolve(response)) as unknown as typeof fetch;
+    try {
+      await run();
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  };
+
+  test('HTTP errors reject', () =>
+    stub(new Response('', { status: 404 }), () => expect(wordref('rainbow')).rejects.toThrow('HTTP 404')));
+
+  test('bot-check page rejects', () =>
+    stub(new Response('<script>document.cookie = "nginx_wr_human=1"</script>'), () =>
+      expect(wordref('rainbow')).rejects.toThrow('bot-check')));
+
+  test('null options are accepted', () =>
+    stub(new Response(html), async () => {
+      expect((await wordref('rainbow', 'en', 'fr', null)).word).toBe('rainbow');
+    }));
 });
 
 describe('input validation', () => {

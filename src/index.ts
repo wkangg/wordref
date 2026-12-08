@@ -31,7 +31,7 @@ export default function wordref<T>(
  * @param from Source language code, e.g. 'en'
  * @param to Target language code, e.g. 'fr'
  */
-export default function wordref(word: string, from?: string, to?: string, options?: WordrefOptions): Promise<WordResult>;
+export default function wordref(word: string, from?: string, to?: string, options?: WordrefOptions | null): Promise<WordResult>;
 export default async function wordref<T>(
   word: string,
   from = 'en',
@@ -70,6 +70,7 @@ async function lookup(word: string, from: string, to: string, options?: WordrefO
     signal: options?.signal ?? null
   });
   if (!response.ok) {
+    await response.body?.cancel();
     throw new Error(`WordReference responded with HTTP ${String(response.status)}`);
   }
 

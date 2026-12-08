@@ -28,7 +28,7 @@ console.log(result);
 - `from` / `to`: language codes. The pair must be one of WordReference's dictionaries (see `DICTIONARIES`): English to or from `es`, `fr`, `it`, `de`, `pt`, `nl`, `sv`, `ru`, `pl`, `ro`, `cz`, `gr`, `tr`, `zh`, `ja`, `ko` or `ar`, and Spanish to or from `fr`, `pt`, `it` or `de`.
 - `signal`: an optional `AbortSignal`, for example `AbortSignal.timeout(5000)`.
 
-The promise rejects if the language pair is unsupported, the request fails, or no translations are found.
+The promise rejects if the language pair is unsupported, the request fails, WordReference serves its bot-check page, or no translations are found.
 
 Other exports:
 
